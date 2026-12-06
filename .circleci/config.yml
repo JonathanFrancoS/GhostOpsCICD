@@ -1,1 +1,104 @@
 
+version: 2.1
+
+jobs:
+  build-and-test:
+    machine:
+      image: ubuntu-2204:current
+
+    environment:
+      MYSQL_USER: ghostuser
+      MYSQL_DATABASE: ghost
+      GHOST_URL: http://localhost:8080
+
+    steps:
+      - checkout
+
+      - run:
+          name: Generar contraseñas temporales
+          command: |
+            echo "export MYSQL_ROOT_PASSWORD=$(openssl rand -hex 24)" >> "$BASH_ENV"
+            echo "export MYSQL_PASSWORD=$(openssl rand -hex 24)" >> "$BASH_ENV"
+
+      - run:
+          name: Verificar herramientas Docker
+          command: |
+            docker version
+            docker compose version
+
+      - run:
+          name: Validar configuración Docker Compose
+          command: |
+            docker compose -f compose.yaml config --quiet
+            echo "OK: configuración Docker Compose válida."
+
+      - run:
+          name: Construir y etiquetar imágenes de Ghost y MySQL
+          command: |
+            docker compose -f compose.yaml build mysql ghost
+
+            docker tag ghostops-app:1.0.0 ghostops-app:${CIRCLE_BUILD_NUM}
+            docker tag ghostops-mysql:1.0.0 ghostops-mysql:${CIRCLE_BUILD_NUM}
+
+            COMMIT_SHORT="${CIRCLE_SHA1:0:7}"
+
+            docker tag ghostops-app:1.0.0 ghostops-app:${COMMIT_SHORT}
+            docker tag ghostops-mysql:1.0.0 ghostops-mysql:${COMMIT_SHORT}
+
+            echo "===== IMAGENES GENERADAS ====="
+            docker images ghostops-app
+            docker images ghostops-mysql
+
+      - run:
+          name: Iniciar servicios Ghost y MySQL
+          command: |
+            docker compose -f compose.yaml up -d --wait --wait-timeout 300
+            docker compose -f compose.yaml ps
+
+      - run:
+          name: Verificar comunicación entre Ghost y MySQL
+          command: |
+            docker compose -f compose.yaml exec -T ghost node -e '
+            const net = require("net");
+            const connection = net.createConnection({ host: "mysql", port: 3306 });
+            connection.setTimeout(10000);
+
+            connection.on("connect", () => {
+              console.log("OK: Ghost puede conectarse a MySQL.");
+              connection.end();
+            });
+
+            connection.on("error", (error) => {
+              console.error("ERROR de conexión:", error.message);
+              process.exit(1);
+            });
+
+            connection.on("timeout", () => {
+              console.error("ERROR: tiempo de espera agotado.");
+              connection.destroy();
+              process.exit(1);
+            });
+            '
+
+      - run:
+          name: Verificar respuesta HTTP de Ghost
+          command: |
+            curl --fail --silent --show-error \
+              --retry 30 \
+              --retry-connrefused \
+              --retry-delay 5 \
+              http://localhost:8080/
+
+            echo "OK: Ghost responde correctamente por HTTP."
+
+      - run:
+          name: Limpiar entorno temporal de pruebas
+          command: |
+            docker compose -f compose.yaml down --volumes --remove-orphans || true
+          when: always
+
+workflows:
+  ghostops-circleci:
+    jobs:
+      - build-and-test
+
