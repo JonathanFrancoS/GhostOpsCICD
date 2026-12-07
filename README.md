@@ -127,3 +127,15 @@ Docker generadas durante cada ejecución.
 Jenkins etiqueta las imágenes de Ghost y MySQL con la versión del proyecto,
 el número de compilación y el identificador corto del commit. Esto facilita
 reconocer qué ejecución produjo cada imagen y realizar su seguimiento.
+
+
+## Prueba de automatización CircleCI
+
+Integrante: Alejandro Montoya Sandoval
+
+Esta modificación se realiza para comprobar
+la detección de cambios y ejecución automática
+del pipeline configurado en CircleCI.
+
+Herramienta: CircleCI
+Proyecto: GhostOpsCICD
