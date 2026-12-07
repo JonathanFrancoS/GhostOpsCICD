@@ -127,3 +127,14 @@ Docker generadas durante cada ejecución.
 Jenkins etiqueta las imágenes de Ghost y MySQL con la versión del proyecto,
 el número de compilación y el identificador corto del commit. Esto facilita
 reconocer qué ejecución produjo cada imagen y realizar su seguimiento.
+
+## Prueba de automatización GitHub Actions
+
+Integrante: Jonathan Franco Santana
+
+Esta modificación se realiza para comprobar
+la activación y ejecución automática del workflow
+configurado en GitHub Actions.
+
+Herramienta: GitHub Actions
+Proyecto: GhostOpsCICD
