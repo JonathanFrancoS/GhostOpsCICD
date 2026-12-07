@@ -118,3 +118,12 @@ El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en
 ## Integración continua con Jenkins
 
 El proyecto incorpora un pipeline de Jenkins que automatiza la descarga del repositorio, la construcción de las imágenes Docker de Ghost y MySQL y la ejecución de pruebas de comunicación entre los servicios. La integración se mantiene actualizada mediante consultas periódicas al repositorio GitHub utilizando Poll SCM.
+
+## Trazabilidad de imágenes Docker
+
+Los pipelines de integración continua permiten identificar las imágenes
+Docker generadas durante cada ejecución.
+
+Jenkins etiqueta las imágenes de Ghost y MySQL con la versión del proyecto,
+el número de compilación y el identificador corto del commit. Esto facilita
+reconocer qué ejecución produjo cada imagen y realizar su seguimiento.

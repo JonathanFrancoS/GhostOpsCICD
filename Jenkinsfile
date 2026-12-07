@@ -1,19 +1,19 @@
 pipeline {
     agent any
 
-    // Revisar GitHub automáticamente cada dos minutos.
+    // Revisar GitHub automaticamente cada dos minutos.
     triggers {
         pollSCM('H/2 * * * *')
     }
 
-    // Evitar ejecuciones simultáneas y mostrar la hora en los registros.
+    // Evitar ejecuciones simultaneas y mostrar la hora en los registros.
     options {
         timestamps()
         disableConcurrentBuilds()
     }
 
     // Variables necesarias para Docker Compose.
-    // Las contraseñas se obtienen de las credenciales de Jenkins.
+    // Las contrasenas se obtienen de las credenciales de Jenkins.
     environment {
         MYSQL_USER = 'ghostuser'
         MYSQL_DATABASE = 'ghost'
@@ -22,7 +22,7 @@ pipeline {
         MYSQL_PASSWORD = credentials('ghostops-mysql-password')
         MYSQL_ROOT_PASSWORD = credentials('ghostops-mysql-root-password')
 
-        // Cada ejecución utiliza un proyecto aislado.
+        // Cada ejecucion utiliza un proyecto aislado.
         COMPOSE_PROJECT_NAME = "ghostops-ci-${BUILD_NUMBER}"
     }
 
@@ -42,6 +42,23 @@ pipeline {
 
                 echo 'Construyendo las imagenes de Ghost y MySQL.'
                 sh 'docker compose -f compose.yaml build mysql ghost'
+
+                echo 'Etiquetando las imagenes por numero de compilacion y commit.'
+                sh '''
+                    COMMIT_SHORT=$(git rev-parse --short HEAD)
+
+                    docker tag ghostops-app:1.0.0 ghostops-app:${BUILD_NUMBER}
+                    docker tag ghostops-mysql:1.0.0 ghostops-mysql:${BUILD_NUMBER}
+
+                    docker tag ghostops-app:1.0.0 ghostops-app:${COMMIT_SHORT}
+                    docker tag ghostops-mysql:1.0.0 ghostops-mysql:${COMMIT_SHORT}
+
+                    echo "===== IMAGENES GHOST ====="
+                    docker images ghostops-app
+
+                    echo "===== IMAGENES MYSQL ====="
+                    docker images ghostops-mysql
+                '''
             }
         }
 
