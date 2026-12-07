@@ -25,7 +25,9 @@ jobs:
           command: |
             echo "Prueba controlada de fallo para evidencias"
             exit 1
-
+      
+      - name: Generate temporary MySQL passwords
+      
       - run:
           name: Verificar herramientas Docker
           command: |
