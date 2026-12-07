@@ -21,6 +21,12 @@ jobs:
             echo "export MYSQL_PASSWORD=$(openssl rand -hex 24)" >> "$BASH_ENV"
 
       - run:
+          name: Controlled failure test
+          command: |
+            echo "Prueba controlada de fallo para evidencias"
+            exit 1
+
+      - run:
           name: Verificar herramientas Docker
           command: |
             docker version
